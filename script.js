@@ -1,7 +1,7 @@
 /* Business details. Leave a field blank ('') until it is verified. */
 const CONFIG = {
   mapsUrl: 'https://maps.app.goo.gl/kfeQXZGYbfpmzUhs7',
-  whatsapp: '',   // international digits only, e.g. 923001234567
+  whatsapp: '923452244121',   // international digits only, e.g. 923001234567
   instagram: ''   // full profile URL, e.g. https://instagram.com/cuttbykami
 };
 
