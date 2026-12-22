@@ -172,7 +172,7 @@ const cutPics = new Map();
 function cutPic(id) {
   if (!cutPics.has(id)) {
     const i = new Image();
-    i.src = `assets/services/${PICS[id]}-bg.webp`;
+    i.src = `assets/services/${PICS[id]}-${isDesktop() ? 'bg' : 'tall'}.webp`;   // tall pictures are shot for the phone
     const c = { src: i.src, img: i, ready: false };
     c.done = i.decode().then(() => { c.ready = true; }, () => {});
     cutPics.set(id, c);
@@ -185,7 +185,7 @@ function showCut(id) {
   const layers = $$('#cutBg img'), c = cutPic(id);
   cutFront = 1 - cutFront;
   const top = layers[cutFront];
-  top.src = c.ready ? c.src : `assets/services/${PICS[id]}-thumb.webp`;   // tiny one first, never a wait
+  top.src = c.ready ? c.src : `assets/services/${PICS[id]}-tiny.webp`;   // tiny one first, never a wait
   if (!c.ready) c.done.then(() => { if (cutId === id) top.src = c.src; });
   layers[1 - cutFront].classList.remove('on');
   requestAnimationFrame(() => { if (cutId === id) top.classList.add('on'); });
