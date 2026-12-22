@@ -99,7 +99,7 @@ function buildMenu() {
     toggle.type = 'button';
     toggle.setAttribute('aria-expanded', String(i === 0));
     toggle.setAttribute('aria-controls', 'list-' + g.id);
-    toggle.append(el('span', 'group-name', g.name), el('span', 'count', plural(g.items.length)), el('span', 'chev'));
+    toggle.append(el('span', 'group-name', g.name), el('span', 'count', 'from ' + money(Math.min(...g.items.map(x => x[2])))), el('span', 'chev'));
     toggle.lastChild.setAttribute('aria-hidden', 'true');
     toggle.addEventListener('click', () => {
       if (isDesktop()) return;
@@ -168,7 +168,7 @@ function showService(id) {
     if (shown !== id) return;
     front = 1 - front;
     layers[front].src = next.src;
-    layers[front].alt = `Illustration of ${s.name.toLowerCase()} at Cutt By Kami`;
+    layers[front].alt = `Illustration of ${s.name.toLowerCase()} at Cutt by Kami`;
     layers[front].classList.add('on');
     layers[1 - front].classList.remove('on');
     layers[1 - front].alt = '';
@@ -233,7 +233,7 @@ function listInto(ul, withRemove) {
 
 function whatsappLink() {
   const lines = chosen().map((s, i) => `${i + 1}. ${s.name}: ${money(s.price)}`).join('\n');
-  const msg = `Hello Cutt By Kami, I'd like to enquire about these services:\n\n${lines}\n\nTotal: ${money(sum())}\n\nName:\nPreferred day and time:`;
+  const msg = `Hello Cutt by Kami, I'd like to enquire about these services:\n\n${lines}\n\nTotal: ${money(sum())}\n\nName:\nPreferred day and time:`;
   return `https://wa.me/${waNumber()}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -288,7 +288,8 @@ if (waNumber()) {
 if (/^https:\/\//.test(CONFIG.instagram)) { $('#visitInstagram').href = CONFIG.instagram; $('#visitInstagram').hidden = false; }
 const openNow = () => {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Karachi' }).format(new Date()));
-  $('#openNow').textContent = (hour >= 12 || hour < 1) ? 'Open now' : 'Closed now, opens at 12 noon';
+  const open = hour >= 12 || hour < 1;
+  $$('[data-open]').forEach(n => { n.textContent = open ? 'Open now, till 1 AM' : 'Closed now, opens 12 noon'; n.classList.toggle('is-open', open); });
 };
 openNow();
 setInterval(openNow, 30000);

@@ -383,7 +383,7 @@
     });
     g.fillStyle = '#d4b68c'; g.font = '400 240px Newsreader, Georgia, serif'; g.fillText(points.toLocaleString('en-PK'), 540, 960);
     g.fillStyle = '#ede5d8'; g.font = '600 48px Figtree, Arial, sans-serif'; g.fillText('Can you beat me?', 540, 1090);
-    g.fillStyle = '#b3ab9e'; g.font = '400 38px Figtree, Arial, sans-serif'; g.fillText('Cutt By Kami, Defence View Phase 2, Karachi', 540, 1260);
+    g.fillStyle = '#b3ab9e'; g.font = '400 38px Figtree, Arial, sans-serif'; g.fillText('Cutt by Kami, Defence View Phase 2, Karachi', 540, 1260);
     return new Promise(r => c.toBlob(r, 'image/jpeg', .9));
   }
   q('#gameShare').addEventListener('click', async () => {

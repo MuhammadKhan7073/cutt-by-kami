@@ -63,5 +63,9 @@
   });
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', () => { measure(); paint(); });
-  document.getElementById('gateSign').addEventListener('click', () => scrollTo({ top: gate.offsetHeight - stage.offsetHeight, behavior: 'smooth' }));
+  const end = () => gate.offsetHeight - stage.offsetHeight, first = copyEl.querySelector('a');
+  // keyboard: Tab or Enter on the sign opens the gate at once and lands on the first link behind it
+  const enter = () => { scrollTo({ top: end(), behavior: 'instant' }); at = 1; paint(); first.focus({ preventScroll: true }); };
+  signEl.addEventListener('click', e => e.detail === 0 ? enter() : scrollTo({ top: end(), behavior: 'smooth' }));
+  signEl.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); enter(); } });
 })();

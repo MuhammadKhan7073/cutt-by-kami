@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://muhammadkhan7073.github.io/cutt-by-kami/sitemap.xml
