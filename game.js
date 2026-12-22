@@ -31,6 +31,8 @@
     return i.decode().then(() => i);
   })).catch(e => { p.pics = null; throw e; }));
 
+  const skull = document.createElement('canvas'); let shaved = [];
+
   /* Split the wild hair into the part each tool may cut. */
   function prepare(p) {
     const S = 360, k = N / S, small = document.createElement('canvas');
@@ -77,6 +79,7 @@
     count = tally; left = { ...tally };
     // the barber's chalk line round the finished head
     g.putImageData(whole, 0, 0);
+    skull.width = skull.height = S; skull.getContext('2d').drawImage(small, 0, 0); shaved = [];
     const l = line.getContext('2d');
     l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, N, N);
     for (let d = 0; d < 12; d++) l.drawImage(small, Math.cos(d / 1.91) * 4, Math.sin(d / 1.91) * 4, N, N);
@@ -109,13 +112,27 @@
     o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + len);
   }
 
+  /* A clipper slip: one shaved stripe from the edge of his hair down towards the brow. */
+  function stripe(h, x) {
+    const p = PEOPLE[who], top = u => { let y = 0; while (y < p.chin && !inside(u, y)) y += 2; return y; };
+    const room = u => { const y = top(u); let d = 0; while (d < 84 && inside(u, y + d + 8) && !onFace(u, y + d + 8)) d += 4; return y < p.face[1] ? d : 0; };
+    let u = x;
+    for (let n = 0; n < 60 && (room(u) < 44 || shaved.some(s => Math.abs(s - u) < 44)); n++) u = 360 + (n % 2 ? 1 : -1) * n * 5;
+    shaved.push(u);
+    const y = top(u) - 14, d = room(u) + 14, w = 19;
+    const path = (c, from) => { c.beginPath(); c.moveTo(u - w, from); c.lineTo(u - w, y + d - w); c.arc(u, y + d - w, w, Math.PI, 0, true); c.lineTo(u + w, from); c.closePath(); };
+    for (const t in layers) { const c = layers[t].getContext('2d'); path(c, y + 8); c.fill(); }
+    path(h, y - 40); h.fillStyle = p.skin; h.fill(); h.lineWidth = 4; h.strokeStyle = '#17110d'; h.stroke();
+    h.globalCompositeOperation = 'destination-in'; h.drawImage(skull, 0, 0, N, N);   // never outside the head
+  }
+
   function mistake(text, x, y, kind) {
     if (grace > 0 || state !== 'play') return;
     grace = 1; lives--; shout = text; shoutT = 1.1; beep(120, .35, 'sawtooth', .09);
     if (navigator.vibrate) navigator.vibrate([70, 40, 70]);
     const h = hurt.getContext('2d');
     h.save(); h.translate(x, y); h.lineWidth = 5; h.strokeStyle = '#17110d';
-    if (kind === 'bald') { h.fillStyle = PEOPLE[who].skin; h.beginPath(); for (let i = 0; i < 9; i++) h.lineTo(Math.cos(i * .7) * (26 + (i * 7) % 11), Math.sin(i * .7) * (21 + (i * 5) % 9)); h.closePath(); h.fill(); h.stroke(); }
+    if (kind === 'bald') { h.restore(); h.save(); stripe(h, x); }
     else { h.rotate(-.5); h.fillStyle = '#f3dcc0'; h.beginPath(); h.rect(-30, -10, 60, 20); h.fill(); h.stroke(); h.fillStyle = '#c9a27c'; h.fillRect(-10, -8, 20, 16); }
     h.restore();
     marks();
