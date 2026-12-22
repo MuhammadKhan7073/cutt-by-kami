@@ -168,21 +168,33 @@ function showService(id) {
 
 /* ---------- The cut you touch fills the background ---------- */
 let cutId = '', cutFront = 0;
+const cutPics = new Map();
+function cutPic(id) {
+  if (!cutPics.has(id)) {
+    const i = new Image();
+    i.src = `assets/services/${PICS[id]}-bg.webp`;
+    const c = { src: i.src, img: i, ready: false };
+    c.done = i.decode().then(() => { c.ready = true; }, () => {});
+    cutPics.set(id, c);
+  }
+  return cutPics.get(id);
+}
 function showCut(id) {
   if (id === cutId) return;
   cutId = id;
-  const layers = $$('#cutBg img');
-  const next = new Image();
-  next.src = `assets/services/${PICS[id]}.webp`;
-  next.decode().then(() => {
-    if (cutId !== id) return;
-    cutFront = 1 - cutFront;
-    layers[cutFront].src = next.src;
-    layers[1 - cutFront].classList.remove('on');
-    void layers[cutFront].offsetWidth;   // restart the push-in
-    layers[cutFront].classList.add('on');
-  }, () => {});
+  const layers = $$('#cutBg img'), c = cutPic(id);
+  cutFront = 1 - cutFront;
+  const top = layers[cutFront];
+  top.src = c.ready ? c.src : `assets/services/${PICS[id]}-thumb.webp`;   // tiny one first, never a wait
+  if (!c.ready) c.done.then(() => { if (cutId === id) top.src = c.src; });
+  layers[1 - cutFront].classList.remove('on');
+  requestAnimationFrame(() => { if (cutId === id) top.classList.add('on'); });
 }
+/* Once the page is open, fetch every cut quietly, one by one, so a touch is instant. */
+addEventListener('load', () => setTimeout(async () => {
+  if (navigator.connection && navigator.connection.saveData) return;
+  for (const x of SERVICES) await cutPic(x.id).done;
+}, 400));
 new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); showCut(cutId || 'haircut'); } }, { rootMargin: '400px' }).observe($('#services'));
 
 /* ---------- Bottom bar, selection sheet, counter view ---------- */

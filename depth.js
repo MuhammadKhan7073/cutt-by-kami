@@ -21,7 +21,7 @@ uniform vec4 m0,m1;          // vanishing point.xy, forward travel, side shift
 uniform float mixv;
 vec3 view(sampler2D img, sampler2D dep, vec4 c, vec4 m){
   vec2 p=c.xy+v*c.zw, s=p;
-  for(int i=0;i<14;i++){
+  for(int i=0;i<10;i++){
     float d=mix(.42,texture2D(dep,s).r,.45);
     vec2 t=m.xy+(p-m.xy)*(1.-m.z*d)-vec2(m.w,0.)*(d-.3);
     s=mix(s,t,.6);
@@ -34,7 +34,7 @@ void main(){
   gl_FragColor=vec4(col,1.);
 }`;
 
-  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(self.createImageBitmap ? createImageBitmap(i).catch(() => i) : i); i.onerror = no; i.src = src; });
 
   async function stage(box, names) {
     const canvas = document.createElement('canvas');
@@ -47,10 +47,11 @@ void main(){
       const sh = gl.createShader(type);
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
       gl.attachShader(pr, sh);
     }
     gl.linkProgram(pr);
+    await new Promise(ok => setTimeout(ok, 500));   // let the graphics chip build it on the side
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) || 'shader');
     gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -69,10 +70,15 @@ void main(){
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
       return t;
     };
-    const shots = await Promise.all(names.map(async n => {
-      const [a, b] = await Promise.all([load(`assets/interior-${n}.webp`), load(`assets/depth-${n}.png`)]);
-      return { img: tex(a), dep: tex(b) };
-    }));
+    const rest = () => new Promise(ok => setTimeout(ok, 60));   // one picture at a time, so scrolling never waits
+    const shots = [];
+    for (const n of names) {
+      const [a, b] = await Promise.all([load(`assets/interior-${n}${wide ? '' : '-1200'}.webp`), load(`assets/depth-${n}.png`)]);
+      await rest();
+      const img = tex(a);
+      await rest();
+      shots.push({ img, dep: tex(b) });
+    }
     box.prepend(canvas);
 
     /* view = { shot, fx, fy: crop focus, vp: [x, y], go, side } */
@@ -82,7 +88,7 @@ void main(){
       return [(1 - w) * q.fx, (1 - h) * q.fy, w, h];
     }
     function draw(a, b, mix) {
-      const s = Math.min(devicePixelRatio || 1, 1.75);
+      const s = Math.min(devicePixelRatio || 1, wide ? 1.75 : 1.4);
       const w = Math.round(box.clientWidth * s), h = Math.round(box.clientHeight * s);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
       [a, b].forEach((q, i) => {
@@ -117,7 +123,7 @@ void main(){
   const box = document.getElementById('walkStage');
   walk.classList.add('live');
   const push = wide ? .46 : .2;   // on a tall phone screen a longer push bends the chairs
-  const near = new Promise(ok => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); ok(); } }, { rootMargin: '900px' }).observe(walk));
+  const near = new Promise(ok => { if (!(navigator.connection && navigator.connection.saveData)) addEventListener('load', () => setTimeout(ok, 700)); new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); ok(); } }, { rootMargin: '1600px' }).observe(walk); });
   const legs = [
     { shot: 0, vp: [.64, .50], from: .30, to: .70 },
     { shot: 1, vp: [.55, .50], from: .30, to: .62 },
