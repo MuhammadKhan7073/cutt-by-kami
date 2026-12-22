@@ -75,6 +75,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .hero-lead { color: var(--text); max-width: 21em; margin-bottom: 24px; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
 .from-price { margin-top: 14px; color: var(--muted); }
+.rating { margin-top: 4px; }
 .from-price strong { color: var(--text); }
 
 /* ---------- Sections ---------- */
