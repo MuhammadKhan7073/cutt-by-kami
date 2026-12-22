@@ -14,19 +14,24 @@
 <meta property="og:image" content="https://muhammadkhan7073.github.io/cutt-by-kami/assets/social-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/social-preview.jpg">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="canonical" href="https://muhammadkhan7073.github.io/cutt-by-kami/">
+<meta property="og:url" content="https://muhammadkhan7073.github.io/cutt-by-kami/">
 <link rel="preload" as="image" href="assets/kid-1000.webp" media="(max-width: 979px)">
 <link rel="preload" as="image" href="assets/kid-1600.webp" media="(min-width: 980px)">
 <link rel="preload" as="font" type="font/woff2" href="assets/newsreader.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="assets/figtree-0.woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BarberShop","name":"Cutt By Kami","description":"Haircuts, beard grooming, facials and hair treatments in Defence View Phase 2, Karachi.","image":"https://muhammadkhan7073.github.io/cutt-by-kami/assets/social-preview.jpg","address":{"@type":"PostalAddress","streetAddress":"Plot G-50, Phase 2, Defence View Housing Society","addressLocality":"Karachi","addressRegion":"Sindh","addressCountry":"PK"},"hasMap":"https://maps.app.goo.gl/kfeQXZGYbfpmzUhs7","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],"opens":"12:00","closes":"01:00"},"priceRange":"Rs 300 - Rs 5,000","currenciesAccepted":"PKR"}</script>
-<script src="gate.js" defer></script>
+<script src="gate.js" defer onerror="document.body.classList.remove('pre','gate-start','in-gate')"></script>
 <script src="skate.js" defer></script>
 <script src="script.js" defer></script>
+<script src="game.js" defer></script>
 <script src="depth.js" defer></script>
 </head>
 <body>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('pre', 'gate-start', 'in-gate');</script>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="site-header">
@@ -34,6 +39,7 @@
     <a href="#home" class="wordmark" aria-label="Cutt By Kami, back to top"><span class="wm-main">Cutt</span><span class="wm-sub">by Kami</span></a>
     <nav class="desktop-nav" aria-label="Main">
       <a href="#services">Services</a>
+      <a href="#game">Play</a>
       <a href="#shop">The shop</a>
       <a href="#visit">Visit</a>
     </nav>
@@ -42,7 +48,8 @@
   <nav class="mobile-nav" id="mobileNav" aria-label="Mobile" hidden>
     <a href="#home">Home</a>
     <a href="#services">Services</a>
-    <a href="#shop">The shop</a>
+    <a href="#game">Play</a>
+      <a href="#shop">The shop</a>
     <a href="#visit">Visit</a>
   </nav>
 </header>
@@ -88,9 +95,38 @@
         </div>
         <figcaption><span id="previewName">Haircut</span><strong id="previewPrice">Rs 600</strong></figcaption>
       </figure>
-      <div id="serviceGroups" class="service-groups"></div>
+      <div id="serviceGroups" class="service-groups"><h3>Hair</h3><ul class="plain-list"><li>Haircut <strong>Rs 600</strong></li><li>Executive / officer cut <strong>Rs 800</strong></li><li>Hair wash + styling <strong>Rs 500</strong></li><li>Hair + beard <strong>Rs 1,200</strong></li></ul><h3>Beard &amp; shave</h3><ul class="plain-list"><li>Clean shave <strong>Rs 300</strong></li><li>Beard trim &amp; shape <strong>Rs 400</strong></li><li>Beard fade <strong>Rs 500</strong></li><li>Italian beard <strong>Rs 500</strong></li></ul><h3>Face &amp; hair care</h3><ul class="plain-list"><li>Blackhead cleansing <strong>Rs 1,000</strong></li><li>Face scrub + mask <strong>Rs 1,000</strong></li><li>Brightening facial <strong>Rs 1,500</strong></li><li>Deep cleansing facial <strong>Rs 1,500</strong></li><li>Hair spa <strong>Rs 1,000</strong></li><li>Deep conditioning <strong>Rs 1,200</strong></li><li>Hair smoothening <strong>Rs 4,000</strong></li></ul><h3>Packages</h3><ul class="plain-list"><li>Executive grooming <strong>Rs 1,500</strong></li><li>Gentleman package <strong>Rs 2,500</strong></li><li>Groom / wedding package <strong>Rs 5,000</strong></li></ul></div>
     </div>
     <p class="ai-note">Service pictures are AI illustrations, not client results. The shop photos below are real.</p>
+    </div>
+  </section>
+
+  <section class="game" id="game" aria-labelledby="game-title">
+    <div class="section wrap game-grid">
+      <div class="game-intro">
+        <h2 id="game-title">Think you can cut like Kami?</h2>
+        <p>Three customers, 14 seconds each. Clear the wild hair. Stay off the face.</p>
+      </div>
+      <div class="game-chair">
+        <div class="game-hud"><span><b id="gameWho">The student</b> <span id="gameSay">Bhai, exam is over. Take it all off.</span></span><strong id="gameDone">0%</strong></div>
+        <div class="game-bar" aria-hidden="true"><i id="gameTime"></i></div>
+        <div class="game-screen">
+          <canvas id="gameCanvas" width="720" height="720" tabindex="0" role="img" aria-label="Haircut game. Drag the clippers over the hair, or use the arrow keys."></canvas>
+          <div class="game-panel" id="gameStart">
+            <button type="button" class="cut-button" id="gamePlay">Pick up the clippers</button>
+            <p id="gameError" hidden>The customers did not load. Check your internet and try again.</p>
+          </div>
+          <div class="game-panel game-over" id="gameOver" hidden>
+            <strong id="gameScore"></strong>
+            <p id="gameVerdict"></p>
+            <small id="gameBest"></small>
+            <button type="button" class="cut-button" id="gameShare">Challenge a friend</button>
+            <button type="button" class="plain-button" id="gameBook">Get the real cut, Rs 600</button>
+            <button type="button" class="text-button" id="gameAgain">Play again</button>
+          </div>
+        </div>
+        <div class="game-tools"><button type="button" class="text-button" id="gameSound" aria-pressed="true">Sound on</button><button type="button" class="text-button" id="gameStop">Stop</button></div>
+      </div>
     </div>
   </section>
 
@@ -136,6 +172,7 @@
     <a href="#home" class="wordmark" aria-label="Cutt By Kami, back to top"><span class="wm-main">Cutt</span><span class="wm-sub">by Kami</span></a>
     <nav aria-label="Footer">
       <a href="#services">Services</a>
+      <a href="#game">Play</a>
       <a href="#shop">The shop</a>
       <a href="#visit">Visit</a>
       <a id="footerWhatsapp" target="_blank" rel="noopener noreferrer" hidden>Contact us</a>

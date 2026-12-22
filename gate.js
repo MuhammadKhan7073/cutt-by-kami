@@ -51,6 +51,7 @@
   measure();
   at = calm ? 1 : clamp(scrollY / Math.max(1, gate.offsetHeight - stage.offsetHeight));
   paint();
+  document.body.classList.remove('pre');
   gate.classList.add('live');
   bar = scrollY < gate.offsetHeight - H * .55;
   document.body.classList.toggle('in-gate', bar);

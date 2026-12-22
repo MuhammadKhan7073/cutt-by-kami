@@ -91,6 +91,7 @@ function el(tag, cls, text) {
 
 function buildMenu() {
   const out = $('#serviceGroups');
+  out.replaceChildren();   // the plain list in the HTML is only for when this script does not load
   DATA.forEach((g, i) => {
     const box = el('section', 'service-group');
     const h = el('h3');
@@ -136,10 +137,21 @@ function buildMenu() {
     const row = e.target.closest('.service-row');
     if (!row) return;
     const id = row.dataset.id;
-    selected.has(id) ? selected.delete(id) : selected.add(id);
+    if (selected.has(id)) selected.delete(id);
+    else { selected.add(id); snip(); }
     save();
     refresh(true);
   });
+}
+
+/* Little Kami jumps up with his scissors when you pick something. */
+const kami = el('div', 'snip');
+kami.setAttribute('aria-hidden', 'true');
+document.body.append(kami);
+function snip() {
+  kami.classList.remove('go');
+  void kami.offsetWidth;
+  kami.classList.add('go');
 }
 
 /* ---------- Service picture beside the menu (desktop) ---------- */
@@ -274,8 +286,12 @@ if (waNumber()) {
   ['#footerWhatsapp', '#visitWhatsapp'].forEach(s => { $(s).href = 'https://wa.me/' + waNumber(); $(s).hidden = false; });
 }
 if (/^https:\/\//.test(CONFIG.instagram)) { $('#visitInstagram').href = CONFIG.instagram; $('#visitInstagram').hidden = false; }
-const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Karachi' }).format(new Date()));
-$('#openNow').textContent = (hour >= 12 || hour < 1) ? 'Open now' : 'Closed now, opens at 12 noon';
+const openNow = () => {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Karachi' }).format(new Date()));
+  $('#openNow').textContent = (hour >= 12 || hour < 1) ? 'Open now' : 'Closed now, opens at 12 noon';
+};
+openNow();
+setInterval(openNow, 30000);
 $('#openNow').hidden = false;
 $('#year').textContent = new Date().getFullYear();
 
@@ -315,7 +331,19 @@ photo.addEventListener('touchend', e => {
   if (Math.abs(dx) > 45) showPhoto(activePhoto + (dx < 0 ? 1 : -1));
 }, { passive: true });
 
-const syncScrollLock = () => document.body.classList.toggle('dialog-open', !!document.querySelector('dialog[open]'));
+/* The phone's Back button closes an open sheet instead of leaving the site. */
+let backStep = false;
+const syncScrollLock = () => {
+  const open = !!document.querySelector('dialog[open]');
+  document.body.classList.toggle('dialog-open', open);
+  if (open && !backStep) { backStep = true; history.pushState({ sheet: 1 }, ''); }
+  else if (!open && backStep) { backStep = false; history.back(); }
+};
+addEventListener('popstate', () => {
+  if (!backStep) return;
+  backStep = false;
+  $$('dialog[open]').forEach(d => d.close());
+});
 [sheet, counter, photo].forEach(d => {
   d.addEventListener('click', e => { if (e.target === d) d.close(); });
   new MutationObserver(syncScrollLock).observe(d, { attributes: true, attributeFilter: ['open'] });
