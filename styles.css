@@ -372,3 +372,28 @@ body:not(.gate-start) .gate-sign { visibility: hidden; }
 .snip.go { animation: snip .95s cubic-bezier(.2, .9, .3, 1); }
 @keyframes snip { 0% { opacity: 1; transform: translateY(120px); } 30% { opacity: 1; transform: translateY(-14px) rotate(-7deg); } 48% { transform: translateY(0) rotate(7deg); } 66% { opacity: 1; transform: translateY(-8px); } 100% { opacity: 1; transform: translateY(150px); } }
 @media (prefers-reduced-motion: reduce) { .snip { display: none; } }
+
+/* ---------- Game: the tool row ---------- */
+.game-chair { max-width: min(620px, calc(100svh - 330px)); }
+.game-kit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; visibility: hidden; }
+.game.playing .game-kit { visibility: visible; }
+.game-kit button { position: relative; min-height: 60px; padding: 6px 4px 12px; border: 2px solid var(--base); background: #1b2b19; color: var(--text); font: 700 16px/1.15 var(--body); touch-action: manipulation; overflow: hidden; }
+.game-kit small { display: block; font-weight: 400; font-size: 14px; }
+.game-kit button::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 6px; background: var(--accent); transform-origin: left; transform: scaleX(var(--left, 0)); }
+.game-kit button[aria-pressed="true"] { background: #b2452c; border-color: #f6ead6; }
+.game-kit button.done { opacity: .6; }
+.game-kit button:disabled { opacity: .3; }
+.game-tools { align-items: center; }
+#gameNext p { font-size: 20px; line-height: 1.35; }
+#gameNext small { font-size: 16px; }
+#gameTip { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 8px; font-size: 20px; line-height: 1.25; text-align: left; }
+#gameTip li { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+#gameTip li:not(:has(canvas)) { justify-content: center; font-weight: 700; }
+#gameTip canvas { width: 58px; height: auto; aspect-ratio: auto; flex: none; }
+.game.playing #gameTip canvas { cursor: auto; touch-action: auto; }
+@media (max-width: 979px) {
+  body:has(.game.playing) .bottom-bar { transform: translateY(100%); visibility: hidden; }
+}
+@media (max-height: 700px) {
+  body:has(.game.playing) .site-header { transform: translateY(-101%); }
+}

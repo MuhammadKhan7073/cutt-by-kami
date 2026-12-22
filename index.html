@@ -105,16 +105,21 @@
     <div class="section wrap game-grid">
       <div class="game-intro">
         <h2 id="game-title">Think you can cut like Kami?</h2>
-        <p>Three customers, 14 seconds each. Clear the wild hair. Stay off the face.</p>
+        <p>Cut 3 customers before the time ends. 3 mistakes and he walks out.</p>
       </div>
       <div class="game-chair">
-        <div class="game-hud"><span><b id="gameWho">The student</b> <span id="gameSay">Bhai, exam is over. Take it all off.</span></span><strong id="gameDone">0%</strong></div>
+        <div class="game-hud"><span><b id="gameWho">The student</b> <span id="gameSay">Bhai, exam is over. Take it all off.</span></span><strong id="gameDone">14s</strong></div>
         <div class="game-bar" aria-hidden="true"><i id="gameTime"></i></div>
         <div class="game-screen">
-          <canvas id="gameCanvas" width="720" height="720" tabindex="0" role="img" aria-label="Haircut game. Drag the clippers over the hair, or use the arrow keys."></canvas>
+          <canvas id="gameCanvas" width="720" height="720" tabindex="0" role="img" aria-label="Haircut game. Keys 1, 2 and 3 choose a tool, arrow keys move it, space cuts."></canvas>
           <div class="game-panel" id="gameStart">
             <button type="button" class="cut-button" id="gamePlay">Pick up the clippers</button>
             <p id="gameError" hidden>The customers did not load. Check your internet and try again.</p>
+          </div>
+          <div class="game-panel game-over" id="gameNext" hidden>
+            <small id="gameLevel"></small>
+            <ul id="gameTip"></ul>
+            <button type="button" class="cut-button" id="gameReady">Start</button>
           </div>
           <div class="game-panel game-over" id="gameOver" hidden>
             <strong id="gameScore"></strong>
@@ -125,7 +130,12 @@
             <button type="button" class="text-button" id="gameAgain">Play again</button>
           </div>
         </div>
-        <div class="game-tools"><button type="button" class="text-button" id="gameSound" aria-pressed="true">Sound on</button><button type="button" class="text-button" id="gameStop">Stop</button></div>
+        <div class="game-kit" role="group" aria-label="Tools">
+          <button type="button" data-tool="clippers" aria-pressed="true">Clippers<small>drag</small></button>
+          <button type="button" data-tool="scissors" aria-pressed="false">Scissors<small>tap</small></button>
+          <button type="button" data-tool="razor" aria-pressed="false">Razor<small>slowly</small></button>
+        </div>
+        <div class="game-tools"><button type="button" class="text-button" id="gameSound" aria-pressed="true">Sound on</button><b id="gameLives" aria-live="polite">3 chances</b><button type="button" class="text-button" id="gameStop">Stop</button></div>
       </div>
     </div>
   </section>
