@@ -275,7 +275,7 @@ if (waNumber()) {
 }
 if (/^https:\/\//.test(CONFIG.instagram)) { $('#visitInstagram').href = CONFIG.instagram; $('#visitInstagram').hidden = false; }
 const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Karachi' }).format(new Date()));
-$('#openNow').textContent = hour >= 12 ? 'Open now' : 'Closed now, opens at 12 noon';
+$('#openNow').textContent = (hour >= 12 || hour < 1) ? 'Open now' : 'Closed now, opens at 12 noon';
 $('#openNow').hidden = false;
 $('#year').textContent = new Date().getFullYear();
 
