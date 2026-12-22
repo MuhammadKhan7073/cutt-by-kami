@@ -64,15 +64,9 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .mobile-nav a { display: flex; align-items: center; min-height: 52px; border-bottom: 1px solid var(--line); font-size: 18px; }
 .mobile-nav a:last-child { border-bottom: 0; }
 
-/* ---------- Hero ---------- */
-.hero { position: relative; }
-.hero-photo { position: relative; height: min(66svh, 520px); overflow: hidden; background: var(--surface); }
-.hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 36% 45%; }
-.hero-photo::after { content: ''; position: absolute; inset: 38% 0 0; background: linear-gradient(to bottom, transparent, rgba(13,14,13,.82) 62%, var(--base) 96%); }
-.hero-copy { position: relative; width: min(1200px, 100% - 32px); margin: -96px auto 0; padding-bottom: 48px; }
+/* ---------- Hero text ---------- */
+.hero-copy { width: min(1200px, 100% - 32px); }
 .kicker { color: var(--accent); font-size: 14px; font-weight: 600; letter-spacing: .04em; margin-bottom: 10px; }
-.hero h1 { font: 400 clamp(46px, 13.4vw, 72px)/.98 var(--display); letter-spacing: -.025em; margin-bottom: 16px; }
-.hero-lead { color: var(--text); max-width: 21em; margin-bottom: 24px; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
 .from-price { margin-top: 14px; color: var(--muted); }
 .rating { margin-top: 4px; }
@@ -201,11 +195,55 @@ dialog::backdrop { background: rgba(0, 0, 0, .72); }
 .photo-arrow.prev { left: 8px; }
 .photo-arrow.next { right: 8px; }
 
+/* ---------- The gate ---------- */
+.gate { position: relative; height: 270vh; height: 270lvh; margin-top: -65px; }
+.gate-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: #050505; --dark: 0; --sign: 0; --copy: 1; }
+.gate-room { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; transform-origin: 0 0; will-change: transform; }
+.gate-dark { position: absolute; inset: 0; opacity: var(--dark); background: radial-gradient(ellipse 62% 40% at 50% 40%, rgba(255,176,72,.10), rgba(8,6,4,.42) 46%, rgba(5,5,5,.96) 100%); animation: bulb 2.6s linear both; }
+.gate-shade { position: absolute; inset: 0; opacity: var(--copy); background: linear-gradient(to bottom, rgba(13,14,13,.5), transparent 16% 34%, rgba(13,14,13,.8) 66%, var(--base) 96%); }
+@keyframes bulb { 0%, 9% { background-color: #050505; } 11%, 14% { background-color: rgba(5,5,5,.1); } 16%, 27% { background-color: rgba(5,5,5,.94); } 30%, 33% { background-color: rgba(5,5,5,.05); } 36%, 42% { background-color: rgba(5,5,5,.8); } 46%, 100% { background-color: rgba(5,5,5,0); } }
+.gate-sign { position: absolute; inset: 0; width: 100%; padding: 0 16px calc(28px + var(--safe-b)); border: 0; background: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; color: #f6dcb4; opacity: var(--sign); animation: sign 2.6s linear both; }
+.gate-name { font: 400 min(34.5vw, 46svh)/.78 var(--display); text-transform: uppercase; letter-spacing: -.03em; text-shadow: 0 0 34px rgba(255,170,70,.55), 0 2px 3px rgba(0,0,0,.6); }
+.gate-by { margin-top: 12px; font: 600 clamp(17px, 5vw, 26px)/1 var(--body); text-transform: uppercase; letter-spacing: .34em; padding-left: .34em; text-shadow: 0 0 18px rgba(255,170,70,.6); }
+.gate-go { margin-top: 30px; font-weight: 600; padding-bottom: 14px; position: relative; }
+.gate-go::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 9px; height: 9px; margin-left: -5px; border: solid var(--accent); border-width: 0 2px 2px 0; transform: rotate(45deg); animation: nudge 1.5s ease-in-out infinite; }
+@keyframes sign { 0%, 10% { filter: brightness(.12); } 12%, 14% { filter: brightness(1.3); } 16%, 28% { filter: brightness(.15); } 30%, 33% { filter: brightness(1.25); } 36%, 43% { filter: brightness(.35); } 46%, 100% { filter: brightness(1); } }
+@keyframes nudge { 50% { transform: translateY(6px) rotate(45deg); } }
+.gate .hero-copy { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; padding-bottom: 22px; opacity: var(--copy); transform: translateY(calc((1 - var(--copy)) * 46px)); text-shadow: 0 1px 14px rgba(13,14,13,.75); }
+.gate h1 { font: 400 clamp(54px, 16.5vw, 84px)/.94 var(--display); letter-spacing: -.03em; margin-bottom: 18px; }
+.gate .cut-button { text-shadow: none; }
+.gate-start .gate .hero-copy { visibility: hidden; }
+body:not(.gate-start) .gate-sign { visibility: hidden; }
+.site-header { transition: background-color .3s, border-color .3s, transform .3s; }
+.gate-start .site-header { transform: translateY(-101%); }
+
+/* ---------- The cut you touch fills the background ---------- */
+.services { position: relative; }
+.services > .section { position: relative; }
+.cut-bg { position: sticky; top: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; overflow: hidden; background: var(--base); }
+.cut-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; opacity: 0; transition: opacity .35s; }
+.cut-bg img.on { opacity: 1; animation: push-in .7s cubic-bezier(.16, .9, .3, 1); }
+@keyframes push-in { from { transform: scale(1.16); } }
+.cut-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(13,14,13,.78), rgba(13,14,13,.16) 30%, rgba(13,14,13,.16) 74%, rgba(13,14,13,.75)); }
+
+@media (max-width: 979px) {
+  .in-gate .bottom-bar { transform: translateY(100%); visibility: hidden; }
+  .bottom-bar { transition: transform .25s; }
+  .services .section-heading { text-shadow: 0 1px 12px rgba(13,14,13,.9); }
+  .services .section-heading p, .services .ai-note { color: var(--text); }
+  .thumb { display: none; }
+  .service-group { background: rgba(13,14,13,.42); border-color: rgba(237,229,216,.2); }
+  .service-row, .service-list li:first-child .service-row { border-top-color: rgba(237,229,216,.16); }
+  .service-row:hover { background: none; }
+  .service-row[aria-pressed="true"] { background: rgba(13,14,13,.6); }
+  .count { color: var(--text); }
+  .service-name, .price, .group-name { text-shadow: 0 1px 6px rgba(13,14,13,.95); }
+  .walk.live { height: 260vh; }
+}
+
 /* ---------- Tablet ---------- */
 @media (min-width: 680px) {
   .wrap, .hero-copy { width: min(1200px, 100% - 64px); }
-  .hero-photo { height: 520px; }
-  .hero h1 { font-size: 84px; }
   .section { padding-block: 72px; }
   .gallery-grid { gap: 12px; }
   .gallery-image { aspect-ratio: 4 / 3; }
@@ -230,13 +268,13 @@ dialog::backdrop { background: rgba(0, 0, 0, .72); }
   .desktop-nav a:hover { color: var(--accent); }
   .menu-btn, .mobile-nav { display: none !important; }
 
-  .hero { display: grid; grid-template-columns: 36% 64%; height: clamp(540px, calc(100svh - 76px), 800px); border-bottom: 1px solid var(--line); }
-  .hero-photo { grid-column: 2; grid-row: 1; height: 100%; }
-  .hero-photo img { object-position: 60% 50%; }
-  .hero-photo::after { inset: 0 auto 0 0; width: 34%; background: linear-gradient(to right, var(--base) 0, rgba(13,14,13,.72) 32%, transparent); }
-  .hero-copy { grid-column: 1; grid-row: 1; align-self: center; width: auto; margin: 0; margin-right: -120px; z-index: 1; padding: 32px 0 32px max(32px, calc((100vw - 1200px) / 2)); }
-  .hero h1 { font-size: clamp(68px, 6vw, 92px); margin-bottom: 20px; }
-  .hero-lead { font-size: 18px; }
+  .gate { margin-top: -77px; }
+  .gate-shade { background: linear-gradient(to right, var(--base) 8%, rgba(13,14,13,.84) 26%, transparent 52%), linear-gradient(to bottom, transparent 80%, var(--base)); }
+  .gate .hero-copy { left: max(32px, calc((100vw - 1200px) / 2)); right: auto; width: 520px; top: 50%; bottom: auto; padding: 0; transform: translateY(calc(-50% + (1 - var(--copy)) * 60px)); }
+  .gate h1 { font-size: clamp(76px, 7vw, 112px); }
+  .gate-name { font-size: min(24vw, 40svh); }
+  .cut-bg img { object-position: 50% 42%; filter: saturate(.9); }
+  .cut-bg::after { background: rgba(13,14,13,.8); }
   .kicker { margin-bottom: 16px; }
 
   .section { padding-block: 96px; }
@@ -269,5 +307,6 @@ dialog::backdrop { background: rgba(0, 0, 0, .72); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .gate { height: 100svh; }
 }

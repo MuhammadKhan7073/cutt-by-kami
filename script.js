@@ -102,7 +102,9 @@ function buildMenu() {
     toggle.lastChild.setAttribute('aria-hidden', 'true');
     toggle.addEventListener('click', () => {
       if (isDesktop()) return;
-      toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+      const open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) showCut(g.items[0][0]);
     });
     h.append(toggle);
     const list = el('ul', 'service-list');
@@ -126,8 +128,9 @@ function buildMenu() {
     box.append(h, list);
     out.append(box);
   });
-  const peek = e => { const r = e.target.closest('.service-row'); if (r) showService(r.dataset.id); };
+  const peek = e => { const r = e.target.closest('.service-row'); if (r) { showService(r.dataset.id); showCut(r.dataset.id); } };
   out.addEventListener('pointerover', peek);
+  out.addEventListener('pointerdown', peek);
   out.addEventListener('focusin', peek);
   out.addEventListener('click', e => {
     const row = e.target.closest('.service-row');
@@ -162,6 +165,25 @@ function showService(id) {
   $('#previewName').textContent = s.name;
   $('#previewPrice').textContent = money(s.price);
 }
+
+/* ---------- The cut you touch fills the background ---------- */
+let cutId = '', cutFront = 0;
+function showCut(id) {
+  if (id === cutId) return;
+  cutId = id;
+  const layers = $$('#cutBg img');
+  const next = new Image();
+  next.src = `assets/services/${PICS[id]}.webp`;
+  next.decode().then(() => {
+    if (cutId !== id) return;
+    cutFront = 1 - cutFront;
+    layers[cutFront].src = next.src;
+    layers[1 - cutFront].classList.remove('on');
+    void layers[cutFront].offsetWidth;   // restart the push-in
+    layers[cutFront].classList.add('on');
+  }, () => {});
+}
+new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); showCut(cutId || 'haircut'); } }, { rootMargin: '400px' }).observe($('#services'));
 
 /* ---------- Bottom bar, selection sheet, counter view ---------- */
 function listInto(ul, withRemove) {

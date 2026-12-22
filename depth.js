@@ -111,37 +111,23 @@ void main(){
   const ease = x => x * x * (3 - 2 * x);
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 
-  /* Hero: the room shifts with the pointer and moves closer as you scroll away. */
-  const hero = document.querySelector('[data-depth-hero]');
   const wide = matchMedia('(min-width: 980px)').matches;
-  stage(hero, [wide ? 'stations' : 'mural']).then(({ draw }) => {
-    let side = .05, go = .1, aim = 0;
-    const wake = runner(hero, () => {
-      const gone = clamp(scrollY / hero.offsetHeight);
-      const tSide = aim, tGo = .03 + gone * .34;
-      side += (tSide - side) * .07;
-      go += (tGo - go) * .09;
-      const q = wide ? { shot: 0, fx: .6, fy: .5, vp: [.62, .48], go, side } : { shot: 0, fx: .36, fy: .4, vp: [.4, .42], go, side };
-      draw(q, q, 0);
-      return Math.abs(tSide - side) > .0003 || Math.abs(tGo - go) > .0005;
-    });
-    addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { aim = (e.clientX / innerWidth - .5) * .07; wake(); } }, { passive: true });
-    wake();
-  }).catch(() => {});
 
   /* Shop: scrolling walks through three real photos, ending at the mural. */
   const box = document.getElementById('walkStage');
   walk.classList.add('live');
+  const push = wide ? .46 : .2;   // on a tall phone screen a longer push bends the chairs
+  const near = new Promise(ok => new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); ok(); } }, { rootMargin: '900px' }).observe(walk));
   const legs = [
     { shot: 0, vp: [.64, .50], from: .30, to: .70 },
     { shot: 1, vp: [.55, .50], from: .30, to: .62 },
     { shot: 2, vp: [.39, .44], from: .62, to: .33 }
   ];
-  stage(box, ['stations', 'front', 'mural']).then(({ draw }) => {
+  near.then(() => stage(box, ['stations', 'front', 'mural'])).then(({ draw }) => {
     let at = 0;
     const leg = (i, t) => {
       const l = legs[i], k = ease(clamp(t));
-      return { shot: l.shot, vp: l.vp, fx: l.from + (l.to - l.from) * k, fy: .5, go: .02 + .46 * clamp(t, 0, 1.15), side: .05 * (.5 - clamp(t)) };
+      return { shot: l.shot, vp: l.vp, fx: l.from + (l.to - l.from) * k, fy: .5, go: .02 + push * clamp(t, 0, 1.15), side: push * .1 * (.5 - clamp(t)) };
     };
     runner(box, () => {
       const r = walk.getBoundingClientRect();
