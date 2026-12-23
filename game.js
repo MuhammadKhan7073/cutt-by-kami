@@ -387,7 +387,7 @@
     return new Promise(r => c.toBlob(r, 'image/jpeg', .9));
   }
   q('#gameShare').addEventListener('click', async () => {
-    const text = `I scored ${points.toLocaleString('en-PK')} cutting hair like Kami. Can you beat me? ${location.origin + location.pathname}#game`;
+    const text = `I scored ${points.toLocaleString('en-PK')} cutting hair like Kami. Can you beat me? ${location.origin + location.pathname}#cut`;
     try {
       const f = new File([await card()], 'cut-like-kami.jpg', { type: 'image/jpeg' });
       if (navigator.canShare && navigator.canShare({ files: [f] })) return await navigator.share({ files: [f], text });
