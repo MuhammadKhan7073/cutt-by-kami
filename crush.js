@@ -61,7 +61,7 @@
   /* ---------- the board on screen ---------- */
   let g = null, level = null, view = null, sprites = new Map(), back = null, cells = null;
   let state = 'menu', busy = false, queued = null, sel = -1, cursor = -1, showCursor = false, armed = false, hint = null, idle = 0;
-  let clock = 0, last = 0, raf = 0, waits = [], links = 0, linkLeft = 0, gifted = 0, lastSpot = null, kit = {}, run = 0, shown = 0, lamp = 0, frame = 0;
+  let clock = 0, last = 0, raf = 0, waits = [], links = 0, linkLeft = 0, gifted = 0, lastSpot = null, streak = 0, shout = 0, kit = {}, run = 0, shown = 0, lamp = 0, frame = 0;
   const wait = ms => new Promise(r => waits.push([clock + ms, r]));
   const mid = i => [C.xy(i)[0] * S + 50, C.xy(i)[1] * S + 50];
 
@@ -176,7 +176,7 @@
     raf = requestAnimationFrame(tick);
   }
   const wake = () => { if (!raf && (state === 'play' || state === 'ending')) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-  function cool() { links = 0; gifted = 0; lastSpot = null; fx.heat(0); box.classList.remove('hot'); }
+  function cool() { links = 0; gifted = 0; streak = shout = 0; lastSpot = null; fx.heat(0); box.classList.remove('hot'); }
 
   /* ---------- hud ---------- */
   function icon(k, size = 56) {
@@ -268,7 +268,9 @@
     const big = s.fx.length > 0, top = s.cleared.length > 24 ? 2 : 1;
     s.cleared.forEach((c, i) => { if (i % top === 0) fx.burst(...mid(c.i), TINT[c.t] || '#f0c36a', big ? Math.min(8, pow + 1) : pow); });
     s.broke.forEach(b => fx.burst(...mid(b.i), b.k === 'gum' ? '#f58fb8' : b.k === 'foam' ? '#fffaf0' : '#d4b68c', 2));
-    if (links > 1) { fx.combo(links, n ? cxy[0] / n : 350, n ? cxy[1] / n : 380); fx.sound.combo(links); if (navigator.vibrate && !calm) navigator.vibrate(Math.min(40, 8 + links * 4)); }
+    if (shout > 1) { fx.shout(shout); fx.sound.shout(shout); if (navigator.vibrate && !calm) navigator.vibrate([20, 30, Math.min(70, 20 + shout * 8)]); }
+    const loud = shout > 1; shout = 0;
+    if (links > 1) { fx.combo(links, n ? cxy[0] / n : 350, n ? cxy[1] / n : 380); fx.sound.combo(links); if (!loud) if (navigator.vibrate && !calm) navigator.vibrate(Math.min(40, 8 + links * 4)); }
     if (s.made.length) note(`${POWERNAME[s.made[0].p]}!`, 1500);
     if (s.combo && s.combo.includes('+') && !s.combo.includes('one')) note('Power on power!', 2200);
     if (s.fx.some(f => f.k === 'hat')) { await wait(calm ? 120 : 300); }
@@ -280,7 +282,7 @@
     if (state !== 'play') return;
     if (busy) { queued = [a, b]; return; }
     sel = -1; const steps = C.move(g, a, b);
-    if (steps[0] && steps[0].type === 'bad') cool();
+    if (steps[0] && steps[0].type === 'bad') cool(); else shout = ++streak;      // quick moves by hand only, falling pieces do not count
     if (g.over === 'won') bank(true);
     play(steps);
   }
@@ -349,19 +351,20 @@
       b.type = 'button'; b.className = 'level' + (shut ? ' locked' : l.n === prog.open ? ' now' : ''); b.disabled = shut; const no = document.createElement('span'); no.className = 'n'; no.textContent = l.n; b.append(no);
       b.setAttribute('aria-label', `Level ${l.n}${shut ? ', locked' : st ? `, ${st} of 3 stars` : ''}`);
       for (let i = 0; i < 3; i++) { const s = document.createElement('span'); s.className = i < st ? 's on' : 's'; b.append(s); }
-      b.addEventListener('click', () => open(l)); li.append(b); return li;
+      b.addEventListener('click', () => open(l, null, b)); li.append(b); return li;
     }));
     show('#crushLevels'); (q('#crushGrid .now') || q('#crushBack')).focus({ preventScroll: true });
   }
   let opening = false, resumed = false;
-  async function open(l, held) {
-    if (opening) return; opening = true; try { await enter(l, held); } finally { opening = false; }
+  async function open(l, held, tapped) {
+    if (opening) return; opening = true; try { await enter(l, held, tapped); } finally { opening = false; }
   }
-  async function enter(l, held) {
-    const b = q('#crushPlay'), was = b.textContent; fx.sound.unlock(); fx.sound.mute(!prog.sound);
+  async function enter(l, held, b = q('#crushPlay')) {
+    const was = [...b.childNodes], back = () => b.replaceChildren(...was); fx.sound.unlock(); fx.sound.mute(!prog.sound);
     if (!small.hair) b.textContent = 'Loading';
-    try { await load(); } catch (e) { b.textContent = was; show('#crushMenu'); q('#crushNote').textContent = 'The pieces did not load. Check your internet and try again.'; return; }
-    b.textContent = was; run++; level = l; state = 'intro'; resumed = !!held; busy = false; queued = null; armed = false; sel = cursor = -1; hint = null; waits = []; sprites.clear(); fx.clear(); cool();
+    try { await load(); } catch (e) { back(); show('#crushMenu'); q('#crushNote').textContent = 'The pieces did not load. Check your internet and try again.'; return; }
+    fx.sound.voices();
+    back(); run++; level = l; state = 'intro'; resumed = !!held; busy = false; queued = null; armed = false; sel = cursor = -1; hint = null; waits = []; sprites.clear(); fx.clear(); cool();
     g = held ? held.g : C.create(l, Math.random() * 2 ** 31 | 0); prog.held = null; keep(); paintBack(); view = C.snap(g); sync(view, 'swap'); shown = held ? g.score : 0; clock += 1;
     kit = held ? held.kit : { snip: (prog.lost[l.n] || 0) > 2 ? 2 : 1, shuffle: 1, hint: 3 };
     q('#crushLevel').textContent = l.endless ? 'Endless' : `Level ${l.n}`; q('#crushScore').textContent = shown.toLocaleString('en-PK'); noteT = 0; q('#crushGoals').dataset.key = ''; hud(); standing(); draw();
@@ -385,7 +388,7 @@
     prog.stars[level.n] = Math.max(prog.stars[level.n] || 0, st); prog.open = Math.max(prog.open, Math.min(20, level.n + 1)); prog.lost[level.n] = 0; g.banked = 1; keep(); return st;
   }
   async function finish(won) {
-    const me = run; state = 'ending'; const st = bank(won); cool();
+    const me = run; state = 'ending'; const st = bank(won); cool(); noteT = 0; q('#crushNote').textContent = '';
     if (won) {
       const m = g.moves;
       note(m ? 'Final cut!' : 'Done!', 4000);
@@ -429,7 +432,7 @@
   });
   q('#crushBook').addEventListener('click', () => { selected.add('haircut'); save(); refresh(true); sheet.showModal(); });
   const on = (id, f) => q(id).addEventListener('click', f);
-  on('#crushPlay', () => { const h = prog.held; if (h) open(h.n === 'e' ? window.CrushLevels.endless : LEVELS[h.n - 1], h); else open(LEVELS[Math.min(20, prog.open) - 1]); }); on('#crushEndless', () => open(window.CrushLevels.endless)); on('#crushEndless2', () => open(window.CrushLevels.endless));
+  on('#crushPlay', () => { const h = prog.held; if (h) open(h.n === 'e' ? window.CrushLevels.endless : LEVELS[h.n - 1], h); else open(LEVELS[Math.min(20, prog.open) - 1]); }); on('#crushEndless', () => open(window.CrushLevels.endless, null, q('#crushEndless'))); on('#crushEndless2', () => open(window.CrushLevels.endless, null, q('#crushEndless2')));
   on('#crushLevelsBtn', levels); on('#crushBack', menu); on('#crushStart', start); on('#crushToMenu', menu); on('#crushQuit', menu);
   on('#crushRetry', () => open(level)); on('#crushNext', () => open(level.n === 20 ? window.CrushLevels.endless : LEVELS[level.n]));
   const soundText = () => { const b = q('#crushSound'); b.setAttribute('aria-pressed', String(prog.sound)); b.textContent = prog.sound ? 'Sound on' : 'Sound off'; };
@@ -442,6 +445,6 @@
   new IntersectionObserver(([e]) => { const p = state !== 'menu'; if (e.isIntersecting) { if (p) box.classList.add('playing'); wake(); } else { halt(); box.classList.remove('playing'); } }).observe(cv);
   new IntersectionObserver(([e]) => document.body.classList.toggle('at-game', e.isIntersecting), { rootMargin: '-45% 0px -45% 0px' }).observe(q('#game'));
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); load().catch(() => {}); } }, { rootMargin: '600px' }).observe(box);
-  window.CrushGame = { leave: menu, get state() { return { state, busy, links, game: g, sel }; }, open, start, swap };
+  window.CrushGame = { leave: menu, get state() { return { state, busy, links, streak, game: g, sel }; }, open, start, swap };
   soundText(); menu();
 })();

@@ -72,7 +72,7 @@
 
   window.CrushFX = (opts = {}) => {
     const calm = !!opts.calm;
-    let parts = [], things = [], heat = 0, heatNow = 0, burn = 0, t = 0, word = null;
+    let parts = [], things = [], heat = 0, heatNow = 0, burn = 0, t = 0, word = null, cry = null;
     let shake = 0, punch = 0, kx = 0, ky = 0, white = 0;
     const hatPic = new Image(); hatPic.src = opts.hat || 'assets/crush/hat.webp';
     const hatImg = () => hatPic.complete && hatPic.naturalWidth ? hatPic : drawnHat();
@@ -186,12 +186,12 @@
     }
 
     /* ---------- the combo word ---------- */
-    const WORDS = ['', '', 'Fresh', 'Smooth', 'Sharp', 'Savage', 'Kami mode'];
+    const WORDS = ['', '', 'Fresh', 'Smooth', 'Sharp', 'Clean', 'Kami mode'];
     function combo(n, x = W / 2, y = 320) {
       if (n < 2) return;
       const hot = clamp((n - 2) / 5, 0, 1), c = wordPic(n);
-      const wx = clamp(x, 330, 370), wy = 120, tilt = (n % 2 ? 1 : -1) * (.03 + hot * .035);
-      word = { l: .8, m: .8, c, wx, wy, tilt, hot, n };
+      const wx = clamp(x, 330, 370), wy = 150, tilt = (n % 2 ? 1 : -1) * (.03 + hot * .035);
+      if (!cry || cry.l < .2) word = { l: .8, m: .8, c, wx, wy, tilt, hot, n };      // a shout has the stage to itself
       if (n >= 5) burn = 1;
       for (let i = 0; i < 6 + n * 2; i++) { const s = i % 2 ? 1 : -1; add(2, wx + s * rnd(60, 220), wy + rnd(-50, 60), s * rnd(200, 700), rnd(-260, 200), rnd(.3, .55), rnd(22, 42), i % 3 ? GOLD : HOT); }
       kick(3 + n * 1.6, .008 + n * .004); if (n >= 6 && !calm) white = .22;
@@ -218,12 +218,50 @@
     }
     function drawWord(g) {
       const w = word, u = 1 - w.l / w.m, a = w.l < .22 ? w.l / .22 : 1;
-      const s = calm ? 1 : u < .1 ? 2.1 - 1.2 * (u / .1) : u < .2 ? .9 + (u - .1) : 1 + u * .05;
-      g.save(); g.translate(w.wx, w.wy - (w.l < .22 ? (1 - a) * 40 : 0));
+      const s = calm ? 1 : u < .1 ? 1.45 - .55 * (u / .1) : u < .2 ? .9 + (u - .1) : 1 + u * .05;
+      g.save(); g.translate(w.wx, w.wy - (w.l < .22 ? (1 - a) * 14 : 0));
       g.globalCompositeOperation = 'lighter';
       stamp(g, glow(w.hot > .5 ? HOT : GOLD), 0, -20, 560, 260, a * (.35 + w.hot * .4));
       if (!calm && u < .3) stamp(g, flash(), 0, -20, 660, 240, (1 - u / .3) * .8);
       g.globalCompositeOperation = 'source-over'; g.rotate(w.tilt); g.scale(s * .7, s * .7); g.globalAlpha = Math.min(1, a * (u < .04 ? u / .04 : 1)); g.drawImage(w.c, -350, -170); g.restore();
+    }
+
+    /* ---------- the shout: quick moves in a row ---------- */
+    const CRIES = ['', '', ['Double', 'Crunch'], ['Triple', 'Crunch'], ['Maniac', 'Crunch'], ['Savage', 'Crunch'], ['Savage!', 'Savage!']];
+    function shout(n) {
+      const p = clamp((n - 2) / 5, 0, 1), i = Math.min(6, n), c = cryPic(i), m = .95 + p * .25;
+      word = null; cry = { l: m, m, c, p, n, tilt: (n % 2 ? 1 : -1) * (.02 + p * .04), y: 236 };
+      if (n >= 4) burn = 1;
+      for (let k = 0, all = calm ? 8 : 16 + i * 7; k < all; k++) { const a = rnd(0, TAU), v = rnd(320, 620 + p * 520); add(2, W / 2 + Math.cos(a) * 150, cry.y + Math.sin(a) * 70, Math.cos(a) * v, Math.sin(a) * v, rnd(.35, .6 + p * .25), rnd(24, 46 + p * 22), k % 3 ? GOLD : HOT); }
+      if (n >= 5) for (const s of [0, 1]) for (let k = 0; k < 12; k++) add(4, s ? W + 10 : -10, H * .75, (s ? -1 : 1) * rnd(200, 720), rnd(-1150, -480), rnd(.9, 1.5), rnd(12, 24), [CREAM, GOLD, RUST, HOT][k % 4]);
+      kick(6 + p * 13, .016 + p * .03); if (!calm) white = Math.max(white, .1 + p * .16);
+    }
+    function cryPic(i) {
+      const real = document.fonts && document.fonts.check('700 58px Figtree'), key = 'cry' + i + (real ? 'f' : '');
+      if (pics[key]) return pics[key];
+      const p = (i - 2) / 4, c = pics[key] = sheet(700, 360), g = c.getContext('2d');
+      g.textAlign = 'center'; g.lineJoin = 'round'; g.textBaseline = 'alphabetic';
+      CRIES[i].forEach((s, k) => {
+        let z = 138 + p * 24; g.font = `700 ${z}px Figtree, Arial, sans-serif`; const wide = g.measureText(s).width; if (wide > 560) { z *= 560 / wide; g.font = `700 ${z}px Figtree, Arial, sans-serif`; }
+        const y = k ? 312 : 158;
+        g.lineWidth = z * .28; g.strokeStyle = '#140d08'; g.strokeText(s, 350, y + z * .06);
+        g.lineWidth = z * .12; g.strokeStyle = p > .4 ? RUST : '#5a3a1c'; g.strokeText(s, 350, y);
+        const f = g.createLinearGradient(0, y - z * .74, 0, y + z * .06); f.addColorStop(0, '#fffdf6'); f.addColorStop(.42, p > .2 ? '#ffe2a6' : CREAM); f.addColorStop(1, p > .7 ? '#ff5a24' : p > .2 ? HOT : GOLD);
+        g.fillStyle = f; g.fillText(s, 350, y);
+      });
+      return c;
+    }
+    function drawCry(g) {
+      const w = cry, u = (w.m - w.l), a = w.l < .2 ? w.l / .2 : 1, s = calm ? .92 : u < .09 ? .35 + .69 * ease(u / .09) : u < .18 ? 1.04 - .1 * ((u - .09) / .09) : .94;
+      const jit = calm ? 0 : w.p * 7 * Math.max(0, 1 - u / .55), pic = z => g.drawImage(w.c, -350 * z, -190 * z, 700 * z, 360 * z);
+      g.save(); g.translate(W / 2 + rnd(-jit, jit), w.y + rnd(-jit, jit) * .6);
+      g.globalCompositeOperation = 'lighter';
+      stamp(g, glow(w.p > .4 ? HOT : GOLD), 0, 0, 760, 480, a * (.4 + w.p * .35));
+      if (!calm && u < .34) { g.save(); g.rotate(u * (1 + w.p * 2)); stamp(g, flash(), 0, 0, 760 + w.p * 260, 0, (1 - u / .34) * .9); g.restore(); }
+      g.globalCompositeOperation = 'source-over'; g.rotate(w.tilt + (calm ? 0 : Math.sin(u * 34) * .03 * w.p * Math.max(0, 1 - u / .5)));
+      g.globalAlpha = a; pic(s);
+      if (!calm && w.n > 4 && u < .4) { const k = u / .4; g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - k) * .4; pic(s * (1 + k * .16)); }      // the echo
+      g.restore();
     }
 
     function win() {
@@ -241,6 +279,7 @@
       kx *= Math.exp(-dt * 9); ky *= Math.exp(-dt * 9);
       for (let i = things.length - 1; i >= 0; i--) if ((things[i].l -= dt) <= 0) things.splice(i, 1);
       if (word && (word.l -= dt) <= 0) word = null;
+      if (cry && (cry.l -= dt) <= 0) cry = null;
       for (let i = parts.length - 1; i >= 0; i--) {
         const p = parts[i];
         if ((p.l -= dt) <= 0) { spare.push(p); parts[i] = parts[parts.length - 1]; parts.pop(); continue; }
@@ -298,6 +337,7 @@
       if (any) { g.strokeStyle = '#b98a5a'; g.lineWidth = 7.5; g.stroke(); g.strokeStyle = '#1a120c'; g.lineWidth = 4.5; g.stroke(); }
       for (const o of things) if (o.late) o.draw(g, o.l / o.m);
       if (word) drawWord(g);
+      if (cry) drawCry(g);
       g.restore(); g.globalAlpha = 1;
     }
     const still = { x: 0, y: 0, zoom: 1 }, view = { x: 0, y: 0, zoom: 1 };
@@ -308,7 +348,7 @@
 
     /* ---------- sound ---------- */
     const sound = (() => {
-      let ac = null, out = null, noise = null, off = false, dead = false;
+      let ac = null, out = null, bus = null, noise = null, off = false, dead = false;
       const NOTES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24], note = i => 261.63 * 2 ** (NOTES[clamp(i, 0, NOTES.length - 1)] / 12);
       function unlock() {
         if (dead) return;
@@ -317,6 +357,7 @@
             ac = new (window.AudioContext || window.webkitAudioContext)();
             const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.knee.value = 18; comp.ratio.value = 8; comp.attack.value = .003; comp.release.value = .16;
             out = ac.createGain(); out.gain.value = off ? 0 : .75; out.connect(comp); comp.connect(ac.destination);
+            bus = ac.createGain(); bus.connect(out);      // everything but the voice, so it can step back for a shout
             noise = ac.createBuffer(1, ac.sampleRate * .6 | 0, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
           }
           if (ac.state === 'suspended') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }
@@ -327,21 +368,49 @@
         const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + at;
         o.type = type; o.frequency.setValueAtTime(f, s); if (to) o.frequency.exponentialRampToValueAtTime(to, s + len);
         g.gain.setValueAtTime(.0001, s); g.gain.linearRampToValueAtTime(vol, s + attack); g.gain.exponentialRampToValueAtTime(.0001, s + len);
-        o.connect(g); g.connect(out); o.start(s); o.stop(s + len + .02);
+        o.connect(g); g.connect(bus); o.start(s); o.stop(s + len + .02);
       }
       function hiss(at, len, vol, freq, q = 1, to = 0, type = 'bandpass') {
         const b = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), s = ac.currentTime + at;
         b.buffer = noise; b.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(freq, s); if (to) f.frequency.exponentialRampToValueAtTime(to, s + len);
         g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(.0001, s + len);
-        b.connect(f); f.connect(g); g.connect(out); b.start(s, Math.random() * .3); b.stop(s + len + .02);
+        b.connect(f); f.connect(g); g.connect(bus); b.start(s, Math.random() * .3); b.stop(s + len + .02);
       }
       const bell = (f, at, vol, len = .42) => { tone(f, at, len, vol, 'triangle'); tone(f * 2, at, len * .6, vol * .35); tone(f * 3.01, at, len * .25, vol * .14); };
       const thump = (at, vol, f = 120) => { tone(f, at, .2, vol, 'sine', 42, .002); hiss(at, .05, vol * .4, 300, .7, 0, 'lowpass'); };
       const snip = (at, vol) => { hiss(at, .028, vol, 5200, 3); hiss(at + .055, .035, vol * .9, 3800, 4); };
       const clap = (at, vol) => { hiss(at, .02, vol, 1500, 1.2); hiss(at + .012, .02, vol, 1700, 1.2); hiss(at + .026, .13, vol, 1600, 1.1); };
       const safe = f => (...a) => { if (!ready()) return; try { f(...a); } catch (e) {} };
+      /* the voice: small files, asked for when a level opens. Without them the game simply has no voice */
+      const CLIPS = ['double', 'triple', 'maniac', 'savage', 'wild1', 'wild2', 'wild3'], voice = {};
+      let speaking = null;
+      function voices() {
+        if (!ac || !window.fetch) return;
+        for (const k of CLIPS) if (!voice[k]) {
+          voice[k] = 'coming';
+          fetch(`assets/crush/voice/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((yes, no) => { ac.decodeAudioData(b, yes, no); })).then(b => { voice[k] = b; }).catch(() => { voice[k] = null; });
+        }
+      }
+      function hush(len = .07) {
+        if (!speaking) return;
+        const v = speaking, s = ac.currentTime; speaking = null;
+        try { v.g.gain.cancelScheduledValues(s); v.g.gain.setTargetAtTime(.0001, s, len / 3); v.b.stop(s + len + .05); bus.gain.cancelScheduledValues(s); bus.gain.setTargetAtTime(1, s, .08); } catch (e) {}
+      }
+      function say(n) {
+        // past six it goes round three takes and keeps climbing, up to a limit
+        const k = n < 6 ? CLIPS[n - 2] : CLIPS[4 + (n - 6) % 3], clip = voice[k], s = ac.currentTime; hush();
+        if (!clip || !clip.duration) return;
+        const b = ac.createBufferSource(), g = ac.createGain(), rate = n < 9 ? 1 : (387 + Math.min(24, (n - 8) * 4) + (n > 14 ? [0, -7, 5, -3][n % 4] : 0)) / [335, 375, 387][(n - 6) % 3];      // the pitch of each take in Hz
+        b.buffer = clip; b.playbackRate.value = rate; g.gain.value = 1.15; b.connect(g); g.connect(out); b.start(s + .02);
+        const me = speaking = { b, g }, end = s + clip.duration / rate; b.onended = () => { if (speaking === me) speaking = null; };
+        bus.gain.cancelScheduledValues(s); bus.gain.setTargetAtTime(.55, s, .02); bus.gain.setTargetAtTime(1, end - .12, .09);
+      }
       return {
-        unlock,
+        unlock, voices, hush: () => { if (ac) hush(); },
+        shout: safe(n => {
+          const i = Math.min(10, n); say(n);
+          tone(note(i) / 2, 0, .6, .2 + Math.min(.12, i * .012), 'triangle', note(Math.min(10, i + 2)), .02); bell(note(i), .16, .14, .6); if (n > 4) { thump(0, .8, 150); hiss(0, .5, .12, 1200, 1.2, 7000); }
+        }),
         mute(on) { off = !!on; if (out) out.gain.setTargetAtTime(off ? 0 : .75, ac.currentTime, .015); },
         swap: safe(() => { hiss(0, .07, .16, 900, 1, 2600); tone(330, 0, .06, .08, 'triangle', 440); }),
         bad: safe(() => { tone(190, 0, .12, .24, 'triangle', 130); tone(150, .1, .16, .22, 'triangle', 95); }),
@@ -369,10 +438,10 @@
     [GOLD, HOT, RUST, '#ffd9a0', '#ffcf8a'].forEach(glow); ['#ffb46a', HOT].forEach(ring); flash(); puff(); streak(); edgeH(); drawnHat();
 
     return {
-      update, under, over, cam, burst, link, beam, blast, hat, combo, win, sound,
-      busy: () => !!(parts.length || things.length || word || shake || punch || burn > .02 || white > .01 || Math.abs(heat - heatNow) > .01 || heatNow > .02),
+      update, under, over, cam, burst, link, beam, blast, hat, combo, shout, win, sound,
+      busy: () => !!(parts.length || things.length || word || cry || shake || punch || burn > .02 || white > .01 || Math.abs(heat - heatNow) > .01 || heatNow > .02),
       heat(v) { heat = clamp(v || 0, 0, 1); },
-      clear() { parts = []; things = []; word = null; heat = heatNow = burn = shake = punch = kx = ky = white = 0; }
+      clear() { parts = []; things = []; word = cry = null; sound.hush(); heat = heatNow = burn = shake = punch = kx = ky = white = 0; }
     };
   };
 })();
