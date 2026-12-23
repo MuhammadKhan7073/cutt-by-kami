@@ -336,7 +336,7 @@
   const PANELS = ['#crushMenu', '#crushLevels', '#crushIntro', '#crushOver'];
   const show = id => PANELS.forEach(p => { q(p).hidden = p !== id; });
   /* an unfinished level waits for you, also after the page was closed */
-  function hold() { if (g && (state === 'play' || state === 'ending')) { prog.held = g.over ? null : { n: g.endless ? 'e' : level.n, g, kit, name: q('#crushLevel').textContent }; keep(); } }
+  function hold() { if (g && (state === 'play' || state === 'ending' || (state === 'intro' && resumed))) { prog.held = g.over ? null : { n: g.endless ? 'e' : level.n, g, kit, name: q('#crushLevel').textContent }; keep(); } }
   function menu() {
     hold(); run++; if (g && g.endless) record(); state = 'menu'; busy = false; queued = null; armed = false; fx.clear(); cool(); box.classList.remove('playing');
     const done = Object.keys(prog.stars).length;
@@ -353,7 +353,7 @@
     }));
     show('#crushLevels'); (q('#crushGrid .now') || q('#crushBack')).focus({ preventScroll: true });
   }
-  let opening = false;
+  let opening = false, resumed = false;
   async function open(l, held) {
     if (opening) return; opening = true; try { await enter(l, held); } finally { opening = false; }
   }
@@ -361,7 +361,7 @@
     const b = q('#crushPlay'), was = b.textContent; fx.sound.unlock(); fx.sound.mute(!prog.sound);
     if (!small.hair) b.textContent = 'Loading';
     try { await load(); } catch (e) { b.textContent = was; show('#crushMenu'); q('#crushNote').textContent = 'The pieces did not load. Check your internet and try again.'; return; }
-    b.textContent = was; run++; level = l; state = 'intro'; busy = false; queued = null; armed = false; sel = cursor = -1; hint = null; waits = []; sprites.clear(); fx.clear(); cool();
+    b.textContent = was; run++; level = l; state = 'intro'; resumed = !!held; busy = false; queued = null; armed = false; sel = cursor = -1; hint = null; waits = []; sprites.clear(); fx.clear(); cool();
     g = held ? held.g : C.create(l, Math.random() * 2 ** 31 | 0); prog.held = null; keep(); paintBack(); view = C.snap(g); sync(view, 'swap'); shown = held ? g.score : 0; clock += 1;
     kit = held ? held.kit : { snip: (prog.lost[l.n] || 0) > 2 ? 2 : 1, shuffle: 1, hint: 3 };
     q('#crushLevel').textContent = l.endless ? 'Endless' : `Level ${l.n}`; q('#crushScore').textContent = shown.toLocaleString('en-PK'); noteT = 0; q('#crushGoals').dataset.key = ''; hud(); standing(); draw();
@@ -438,7 +438,7 @@
   /* pause when out of sight, carry on when back */
   const halt = () => { if (raf) cancelAnimationFrame(raf); raf = 0; };
   addEventListener('pagehide', () => { hold(); if (g && g.endless) record(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else wake(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { halt(); hold(); } else { if (state !== 'menu') prog.held = null; wake(); } });   // phones often close a page without 'pagehide'
   new IntersectionObserver(([e]) => { const p = state !== 'menu'; if (e.isIntersecting) { if (p) box.classList.add('playing'); wake(); } else { halt(); box.classList.remove('playing'); } }).observe(cv);
   new IntersectionObserver(([e]) => document.body.classList.toggle('at-game', e.isIntersecting), { rootMargin: '-45% 0px -45% 0px' }).observe(q('#game'));
   new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); load().catch(() => {}); } }, { rootMargin: '600px' }).observe(box);
